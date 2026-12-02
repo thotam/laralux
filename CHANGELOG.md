@@ -4,6 +4,17 @@ All notable changes to Laralux are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/) and this project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [0.8.7] - 2026-12-02
+
+### Added
+- Logs in `~/laralux/log` no longer grow without limit. Every 10 minutes, any
+  log over the size limit (100 MB by default) is cut down to its last ~1 MB, so
+  recent errors stay readable. Running services and Procfile processes keep
+  writing to it without a restart. Turn it off or pick a limit from 50 MB to
+  1 GB in Settings.
+- Settings > Log files lists every log by size, with a Clear button per file
+  and a Clear all that asks for a second click.
+
 ## [0.8.6] - 2026-10-22
 
 ### Changed

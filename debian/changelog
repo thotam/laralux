@@ -1,3 +1,12 @@
+laralux (0.8.7-1) UNRELEASED; urgency=medium
+
+  * Logs in ~/laralux/log are trimmed automatically: every 10 minutes, any
+    log over the size limit (100 MB by default, configurable in Settings) is
+    cut to its last ~1 MB without restarting its writer. Settings also lists
+    every log by size with per-file and clear-all actions.
+
+ -- thotam <thanhtamtotaa@gmail.com>  Wed, 02 Dec 2026 12:00:00 +0700
+
 laralux (0.8.6-1) UNRELEASED; urgency=medium
 
   * Setup version lists for every managed tool now come from each tool's
