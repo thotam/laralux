@@ -1,5 +1,5 @@
 import { COMP_ORDER } from "./ui/constants";
-import type { Site, ServiceState, ToolVersion, ComponentStatus, SetupReport, PhpIniSettings, ProxyRoute, SiteProcsView, LaunchConfig } from "./ipc/types";
+import type { Site, ServiceState, ToolVersion, ComponentStatus, SetupReport, PhpIniSettings, ProxyRoute, SiteProcsView, LaunchConfig, LogsView } from "./ipc/types";
 
 // ---- Toast ------------------------------------------------------------------
 
@@ -86,6 +86,9 @@ export interface AppState {
   services: Record<string, ServiceState>;
   serviceFlags: Record<string, boolean>;
   launch: LaunchConfig;
+  logs: LogsView | null;
+  /** Set while "Clear all" waits for its confirming second click. */
+  logsConfirmAll: boolean;
   sites: Site[];
   setup: SetupState;
   pkexecMsg: string | null;
@@ -102,7 +105,7 @@ export interface AppState {
    * "publicdomains" — Public Domains modal
    * ToolModalState — Tool detail modal (open: true)
    */
-  modal: null | "newsite" | "linksite" | "proxy" | "domains" | "publicdomains" | "deletesite" | "procs" | ToolModalState;
+  modal: null | "newsite" | "linksite" | "proxy" | "domains" | "publicdomains" | "deletesite" | "procs" | "logs" | ToolModalState;
   procCounts: Record<string, number>;
   procModal: { name: string; root: string } | null;
   siteProcs: SiteProcsView | null;
@@ -138,6 +141,8 @@ export const state: AppState = {
   services: { Nginx: "Stopped", PhpFpm: "Stopped", Mariadb: "Stopped", Postgres: "Stopped", Mongodb: "Stopped", Redis: "Stopped", Mailpit: "Stopped" },
   serviceFlags: { nginx: true, php: true, mariadb: true, redis: true, mailpit: true, postgres: false, mongodb: false },
   launch: { start_on_login: false, start_minimized: false, autostart_services: false },
+  logs: null,
+  logsConfirmAll: false,
   sites: [],
   setup: { phase: "idle", report: null, components: COMP_ORDER.map((c) => ({ component: c, present: false })) },
   pkexecMsg: null,

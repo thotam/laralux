@@ -97,6 +97,10 @@ fn main() {
             commands::site_proc_counts,
             commands::launch_config,
             commands::set_launch_option,
+            commands::log_files,
+            commands::clear_log_file,
+            commands::clear_all_log_files,
+            commands::set_logs_config,
         ])
         .setup(|app| {
             // One menu item whose LABEL toggles between Start All / Stop All so the
@@ -282,6 +286,21 @@ fn main() {
                                 }
                             };
                         }
+                    }
+                });
+            }
+
+            // Keep ~/laralux/log bounded: a busy worker (e.g. Horizon) can write
+            // tens of GB. First pass shortly after launch, then every 10 minutes.
+            {
+                let handle = app.handle().clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_secs(5));
+                    loop {
+                        if let Some(state) = handle.try_state::<AppState>() {
+                            commands::auto_trim_logs(&state);
+                        }
+                        std::thread::sleep(std::time::Duration::from_secs(600));
                     }
                 });
             }

@@ -4,6 +4,7 @@ import { render, refresh, applyServices, applyProgress, updateRing, loadServiceF
 import { onServicesChanged, onSitesChanged, onDownloadProgress, onSiteProcsChanged } from "./ipc/events";
 import { listSites, siteProcCounts } from "./ipc/commands";
 import { refreshProcs } from "./ui/modals/procs";
+import { loadLogs } from "./ui/modals/logs";
 import { bindEvents } from "./ui/events";
 
 // ---- responsive (compact <820px) ----
@@ -49,6 +50,7 @@ onSiteProcsChanged(() => { refreshProcs(); });
 (async () => {
   await loadServiceFlags();
   await loadLaunchConfig();
+  await loadLogs();
   render();
   refresh();
   loadProcCounts();

@@ -59,6 +59,8 @@ pub struct Config {
     pub php_ini: crate::php_ini::PhpIniSettings,
     #[serde(default)]
     pub launch: LaunchConfig,
+    #[serde(default)]
+    pub logs: crate::logs::LogsConfig,
 }
 
 fn default_tld() -> String {
@@ -70,7 +72,7 @@ fn default_php() -> String {
 
 impl Default for Config {
     fn default() -> Self {
-        Self { tld: default_tld(), php_version: default_php(), services: ServicesConfig::default(), versions: BTreeMap::new(), symlinks: BTreeSet::new(), php_ini: crate::php_ini::PhpIniSettings::default(), proc_autostart: BTreeSet::new(), launch: LaunchConfig::default() }
+        Self { tld: default_tld(), php_version: default_php(), services: ServicesConfig::default(), versions: BTreeMap::new(), symlinks: BTreeSet::new(), php_ini: crate::php_ini::PhpIniSettings::default(), proc_autostart: BTreeSet::new(), launch: LaunchConfig::default(), logs: crate::logs::LogsConfig::default() }
     }
 }
 

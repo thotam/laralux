@@ -3,6 +3,7 @@ import { render } from "../render";
 import { SVC_ORDER, DISP, FLAG_KEY } from "../constants";
 import { setServiceEnabled, serviceFlags, setLaunchOption } from "../../ipc/commands";
 import { toast } from "../toast";
+import { LOG_SIZE_OPTIONS, fmtBytes, logsTotal } from "../modals/logs";
 
 export function settingsView(): string {
   return (
@@ -18,6 +19,7 @@ export function settingsView(): string {
     launchRow("start_on_login", "Start on login", "Launch Laralux when you log in") +
     launchRow("start_minimized", "Start minimized to tray", "Launch hidden — open from the tray icon") +
     launchRow("autostart_services", "Auto-start services on launch", "Start the stack automatically when the app opens") +
+    logsRows() +
     '<div class="set-row"><div class="grow"><div class="t">Services</div><div class="h">Enable/disable services in the stack</div></div></div>' +
     SVC_ORDER.map((k) => {
       const on = !!state.serviceFlags[FLAG_KEY[k]];
@@ -28,6 +30,22 @@ export function settingsView(): string {
     "</div>" +
     '<div class="settings-foot">Laralux · window 900×600 · min 720×480 · tray: Start All · Stop All · Dashboard · Quit</div>' +
     "</div>"
+  );
+}
+
+function logsRows(): string {
+  const c = state.logs?.config ?? { auto_trim: true, max_size_mb: 100 };
+  const sizes = LOG_SIZE_OPTIONS.includes(c.max_size_mb) ? LOG_SIZE_OPTIONS : [...LOG_SIZE_OPTIONS, c.max_size_mb].sort((a, b) => a - b);
+  return (
+    '<div class="set-row"><div class="grow"><div class="t">Auto-trim logs</div>' +
+    '<div class="h">Every 10 minutes, cut any log over the limit down to its last 1 MB</div></div>' +
+    '<select class="ns-select log-limit" data-action="logs-max-size" aria-label="Log size limit"' + (c.auto_trim ? "" : " disabled") + ">" +
+    sizes.map((mb) => '<option value="' + mb + '"' + (mb === c.max_size_mb ? " selected" : "") + ">" + (mb >= 1000 ? mb / 1000 + " GB" : mb + " MB") + "</option>").join("") +
+    "</select>" +
+    '<button class="' + (c.auto_trim ? "toggle-on" : "toggle-off") + '" data-action="logs-auto-trim" aria-pressed="' + c.auto_trim + '"><span class="knob"></span></button></div>' +
+    '<div class="set-row"><div class="grow"><div class="t">Log files</div>' +
+    '<div class="h">' + (state.logs ? fmtBytes(logsTotal()) + " in " + state.logs.files.length + " files" : "~/laralux/log") + "</div></div>" +
+    '<button class="btn-xs" data-action="open-logs">Manage</button></div>'
   );
 }
 

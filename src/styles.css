@@ -480,3 +480,12 @@ button:disabled { cursor:not-allowed; }
 .proc-actions { display:flex; align-items:center; gap:6px; flex:none; padding-top:2px; }
 /* empty / loading state */
 .proc-empty { font-size:13px; color:var(--text-muted); padding:20px 0; text-align:center; }
+
+/* ---- logs ---- */
+.ns-select.log-limit { width:auto; height:30px; font-size:12.5px; }
+.ns-select.log-limit:disabled { opacity:.5; cursor:default; }
+.log-list { max-height:52vh; overflow:auto; }
+.log-row .proc-name { font-family:ui-monospace,Menlo,monospace; font-size:12.5px; font-weight:600; word-break:break-all; }
+.log-meta { font-size:11.5px; color:var(--text-muted); }
+.log-size.over { color:var(--danger); font-weight:650; }
+.ns-card:has(#logs-title) { max-width:560px; }

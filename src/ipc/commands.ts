@@ -22,6 +22,7 @@ import type {
   ServicesFlags,
   SiteProcsView,
   LaunchConfig,
+  LogsView,
 } from "./types";
 
 // ---- stack / services -------------------------------------------------------
@@ -63,6 +64,17 @@ export const launchConfig = (): Promise<LaunchConfig> => invoke<LaunchConfig>("l
 
 export const setLaunchOption = (key: string, enabled: boolean): Promise<LaunchConfig> =>
   invoke<LaunchConfig>("set_launch_option", { key, enabled });
+
+// ---- logs -------------------------------------------------------------------
+
+export const logFiles = (): Promise<LogsView> => invoke<LogsView>("log_files");
+
+export const clearLogFile = (name: string): Promise<LogsView> => invoke<LogsView>("clear_log_file", { name });
+
+export const clearAllLogFiles = (): Promise<LogsView> => invoke<LogsView>("clear_all_log_files");
+
+export const setLogsConfig = (autoTrim: boolean, maxSizeMb: number): Promise<LogsView> =>
+  invoke<LogsView>("set_logs_config", { autoTrim, maxSizeMb });
 
 // ---- sites ------------------------------------------------------------------
 

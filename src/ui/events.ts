@@ -16,6 +16,7 @@ import {
 } from "./views/sites";
 import { runSetup } from "./views/setup";
 import { toggleDark, toggleServiceEnabled, toggleLaunchOption } from "./views/settings";
+import { openLogs, closeLogs, loadLogs, clearLog, clearAllLogs, toggleLogsAutoTrim, setLogsMaxSize } from "./modals/logs";
 import {
   openTool, closeTool, useToolVersion, installToolVersion,
   toggleToolSymlink, applyPhpIni,
@@ -33,6 +34,7 @@ function setView(v: string): void {
   state.view = v;
   state.rowMenu = null;
   render();
+  if (v === "settings") loadLogs().then(() => { if (!state.modal) render(); });
 }
 
 export function bindEvents(): void {
@@ -131,6 +133,13 @@ export function bindEvents(): void {
     else if (a === "open-procs") openProcs(el.getAttribute("data-name")!, el.getAttribute("data-root")!);
     else if (a === "close-procs") closeProcs();
     else if (a === "procs-overlay-click") { if (e.target === el) closeProcs(); }
+    else if (a === "open-logs") openLogs();
+    else if (a === "close-logs") closeLogs();
+    else if (a === "logs-overlay-click") { if (e.target === el) closeLogs(); }
+    else if (a === "logs-refresh") loadLogs().then(render);
+    else if (a === "logs-clear-all") clearAllLogs();
+    else if (a === "log-clear") clearLog(el.getAttribute("data-name")!);
+    else if (a === "logs-auto-trim") toggleLogsAutoTrim();
     else if (a === "proc-start") procStart(el.getAttribute("data-proc")!);
     else if (a === "proc-stop") procStop(el.getAttribute("data-proc")!);
     else if (a === "proc-start-all") procStartAll();
@@ -215,6 +224,7 @@ export function bindEvents(): void {
       state.newSite.template = el.value as "Blank" | "Laravel" | "Wordpress";
     }
     if (el.dataset.action === "px-ws") { state.proxy.websocket = el.checked; }
+    if (el.dataset.action === "logs-max-size") setLogsMaxSize(Number(el.value));
   });
 
   // ---- Esc closes modal ----
@@ -227,6 +237,7 @@ export function bindEvents(): void {
     else if (e.key === "Escape" && isToolModal(state.modal)) closeTool();
     else if (e.key === "Escape" && state.modal === "deletesite") closeDeleteSite();
     else if (e.key === "Escape" && state.modal === "procs") closeProcs();
+    else if (e.key === "Escape" && state.modal === "logs") closeLogs();
     else if (e.key === "Escape" && state.rowMenu) { state.rowMenu = null; render(); }
   });
 

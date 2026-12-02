@@ -3,7 +3,8 @@ use laralux_core::{
     coredns_port_free, enable_autostart, ensure_coredns, ensure_nginx_bind_cap, list_all_sites,
     parse_dropin_port, pick_coredns_port_preferring, wait_port_free,
     read_procfile, resolved_dropin, run_setup, sync_sites, Config, CreateReport, LaraluxPaths,
-    LaunchConfig, COREDNS_PORT,
+    LaunchConfig, COREDNS_PORT, clear_all_logs, clear_log, list_logs, trim_oversized, LogFile,
+    LogsConfig,
     MkcertIssuer, Orchestrator, PkexecPrivileged, Privileged, ProxyRoute, ProcStatus,
     RealCommandRunner, RealSpawner, ServiceKind, ServiceState, ServiceStatus, Site, SiteProcs,
     SiteRegistry, SiteTemplate,
@@ -976,4 +977,67 @@ pub fn set_launch_option(
         }
     }
     Ok(config.launch)
+}
+
+#[derive(serde::Serialize)]
+pub struct LogsView {
+    pub dir: String,
+    pub files: Vec<LogFile>,
+    pub config: LogsConfig,
+}
+
+fn logs_view(state: &AppState) -> Result<LogsView, String> {
+    let dir = state.paths.log();
+    let files = list_logs(&dir).map_err(|e| e.to_string())?;
+    let config = Config::load(&state.paths.config_file()).unwrap_or_default().logs;
+    Ok(LogsView { dir: dir.display().to_string(), files, config })
+}
+
+// Async so truncating a multi-GB file never blocks the main (UI) thread.
+#[tauri::command]
+pub async fn log_files(state: tauri::State<'_, AppState>) -> Result<LogsView, String> {
+    logs_view(&state)
+}
+
+#[tauri::command]
+pub async fn clear_log_file(state: tauri::State<'_, AppState>, name: String) -> Result<LogsView, String> {
+    clear_log(&state.paths.log(), &name).map_err(|e| e.to_string())?;
+    logs_view(&state)
+}
+
+#[tauri::command]
+pub async fn clear_all_log_files(state: tauri::State<'_, AppState>) -> Result<LogsView, String> {
+    clear_all_logs(&state.paths.log()).map_err(|e| e.to_string())?;
+    logs_view(&state)
+}
+
+#[tauri::command]
+pub async fn set_logs_config(
+    state: tauri::State<'_, AppState>,
+    auto_trim: bool,
+    max_size_mb: u64,
+) -> Result<LogsView, String> {
+    let mut config = Config::load(&state.paths.config_file()).unwrap_or_default();
+    config.logs = LogsConfig {
+        auto_trim,
+        max_size_mb: max_size_mb.clamp(laralux_core::logs::MIN_MAX_SIZE_MB, laralux_core::logs::MAX_MAX_SIZE_MB),
+    };
+    config.save(&state.paths.config_file()).map_err(|e| e.to_string())?;
+    if auto_trim {
+        let _ = trim_oversized(&state.paths.log(), config.logs.max_bytes());
+    }
+    logs_view(&state)
+}
+
+/// One auto-trim pass, a no-op when the user turned it off.
+pub fn auto_trim_logs(state: &AppState) {
+    let logs = Config::load(&state.paths.config_file()).unwrap_or_default().logs;
+    if !logs.auto_trim {
+        return;
+    }
+    if let Ok(trimmed) = trim_oversized(&state.paths.log(), logs.max_bytes()) {
+        for (name, freed) in trimmed {
+            eprintln!("laralux: trimmed {name}, freed {} MB", freed / 1024 / 1024);
+        }
+    }
 }

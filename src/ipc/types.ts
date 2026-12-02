@@ -26,6 +26,24 @@ export interface LaunchConfig {
   autostart_services: boolean;
 }
 
+export interface LogFile {
+  name: string;
+  size: number;
+  /** Unix seconds; 0 when unknown. */
+  modified: number;
+}
+
+export interface LogsConfig {
+  auto_trim: boolean;
+  max_size_mb: number;
+}
+
+export interface LogsView {
+  dir: string;
+  files: LogFile[];
+  config: LogsConfig;
+}
+
 /**
  * ServiceStatus — mirrors core/src/orchestrator.rs `ServiceStatus` + ServiceKind.
  * Serializes as { kind: "Nginx" | "PhpFpm" | ..., state: ServiceState }.

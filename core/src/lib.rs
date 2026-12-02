@@ -40,11 +40,13 @@ pub mod version_feed;
 pub mod progress;
 pub mod symlinks;
 pub mod autostart;
+pub mod logs;
 
 pub use bin::ensure_nginx_bind_cap;
 pub use progress::{ProgressEvent, ProgressSink, NullProgress};
 pub use layout::{managed_bin_dirs, set_current, installed_versions, apply_versions, probe_version, resolve_installed_version};
 pub use config::{Config, LaunchConfig, ServicesConfig};
+pub use logs::{clear_all_logs, clear_log, list_logs, trim_oversized, LogError, LogFile, LogsConfig};
 pub use autostart::{autostart_path, disable_autostart, enable_autostart, is_autostart_enabled};
 pub use tools::{available_versions, install_version, ManagedTool, ToolError, ToolInfo, ToolVersion};
 pub use orchestrator::{Orchestrator, ServiceStatus};

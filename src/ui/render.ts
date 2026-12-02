@@ -20,6 +20,7 @@ import { domainsModal } from "./modals/domains";
 import { publicDomainsModal } from "./modals/publicdomains";
 import { deleteSiteModal } from "./modals/deletesite";
 import { procsModal } from "./modals/procs";
+import { logsModal } from "./modals/logs";
 import { stackStatus, listSites, setupStatus, serviceFlags, launchConfig } from "../ipc/commands";
 
 // ---- shared helpers (single copy) ----
@@ -189,6 +190,7 @@ export function render(): void {
     : state.modal === "publicdomains" ? publicDomainsModal()
     : state.modal === "deletesite" ? deleteSiteModal()
     : state.modal === "procs" ? procsModal()
+    : state.modal === "logs" ? logsModal()
     : "";
   const html =
     '<div class="root" data-compact="' + state.compact + '">' +
